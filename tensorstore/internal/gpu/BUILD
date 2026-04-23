@@ -77,8 +77,8 @@ tensorstore_cc_library(
     deps = [
         ":gpu_memory",
         ":p2p_manager",
+        # context_resource_provider.h is part of the :context target.
         "//tensorstore:context",
-        "//tensorstore/context_resource_provider.h",
         "//tensorstore/internal/json_binding",
         "//tensorstore/internal/json_binding:bindable",
         "//tensorstore/util:result",
@@ -88,43 +88,6 @@ tensorstore_cc_library(
     # even if this target is not directly referenced (same pattern as
     # cache_pool_resource).
     alwayslink = 1,
-)
-
-# ---------------------------------------------------------------------------
-# gpu_chunk_cache: GpuChunkCache (lives in internal/cache/ but built here)
-# ---------------------------------------------------------------------------
-
-tensorstore_cc_library(
-    name = "gpu_chunk_cache",
-    srcs = ["//tensorstore/internal/cache:gpu_chunk_cache.cc"],
-    hdrs = ["//tensorstore/internal/cache:gpu_chunk_cache.h"],
-    defines = select({
-        ":cuda_enabled": ["TENSORSTORE_HAVE_CUDA"],
-        "//conditions:default": [],
-    }),
-    deps = [
-        ":gpu_memory",
-        ":gpu_resource",
-        ":p2p_manager",
-        "//tensorstore:array",
-        "//tensorstore/internal/cache:async_cache",
-        "//tensorstore/internal/cache:cache",
-        "//tensorstore/internal/cache:chunk_cache",
-        "//tensorstore/internal/cache:kvs_backed_cache",
-        "//tensorstore/internal/cache:kvs_backed_chunk_cache",
-        "//tensorstore/kvstore:driver",
-        "//tensorstore/kvstore:generation",
-        "//tensorstore/util:executor",
-        "//tensorstore/util/execution",
-        "@abseil-cpp//absl/base:core_headers",
-        "@abseil-cpp//absl/log:absl_log",
-        "@abseil-cpp//absl/status:statusor",
-        "@abseil-cpp//absl/strings:cord",
-        "@abseil-cpp//absl/synchronization",
-    ] + select({
-        ":cuda_enabled": [],
-        "//conditions:default": [],
-    }),
 )
 
 # ---------------------------------------------------------------------------
@@ -165,38 +128,7 @@ tensorstore_cc_test(
     ],
 )
 
-tensorstore_cc_test(
-    name = "gpu_chunk_cache_test",
-    size = "small",
-    srcs = ["//tensorstore/internal/cache:gpu_chunk_cache_test.cc"],
-    defines = select({
-        ":cuda_enabled": ["TENSORSTORE_HAVE_CUDA"],
-        "//conditions:default": [],
-    }),
-    deps = [
-        ":gpu_memory",
-        ":gpu_chunk_cache",
-        ":p2p_manager",
-        "//tensorstore:array",
-        "//tensorstore/internal/cache:async_cache",
-        "//tensorstore/internal/cache:cache",
-        "//tensorstore/internal/cache:chunk_cache",
-        "//tensorstore/internal/cache:kvs_backed_chunk_cache",
-        "//tensorstore/internal:async_write_array",
-        "//tensorstore/internal:chunk_grid_specification",
-        "//tensorstore/internal:memory",
-        "//tensorstore/internal/thread:thread_pool",
-        "//tensorstore/kvstore:generation",
-        "//tensorstore/kvstore/memory",
-        "//tensorstore/util:executor",
-        "//tensorstore/util:future",
-        "//tensorstore/util:result",
-        "//tensorstore/util:span",
-        "//tensorstore/util:status_testutil",
-        "@abseil-cpp//absl/container:inlined_vector",
-        "@abseil-cpp//absl/status",
-        "@abseil-cpp//absl/strings:cord",
-        "@abseil-cpp//absl/time",
-        "@googletest//:gtest_main",
-    ],
-)
+# gpu_chunk_cache and gpu_chunk_cache_test are defined in
+# //tensorstore/internal/cache:gpu_chunk_cache and
+# //tensorstore/internal/cache:gpu_chunk_cache_test
+# because the source files live in that package.

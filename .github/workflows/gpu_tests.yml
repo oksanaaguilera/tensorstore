@@ -26,15 +26,6 @@ jobs:
           chmod +x /usr/local/bin/bazel
           bazel --version
 
-      - name: Build GPU libraries
-        run: |
-          cd ${{ github.workspace }}
-          bazel build \
-            //tensorstore/internal/gpu:gpu_memory \
-            //tensorstore/internal/gpu:p2p_manager \
-            //tensorstore/internal/gpu:gpu_resource \
-            //tensorstore/internal/gpu:gpu_chunk_cache
-
       - name: Run gpu_memory tests
         run: bazel test //tensorstore/internal/gpu:gpu_memory_test --test_output=all
 
@@ -42,4 +33,4 @@ jobs:
         run: bazel test //tensorstore/internal/gpu:p2p_manager_test --test_output=all
 
       - name: Run gpu_chunk_cache tests
-        run: bazel test //tensorstore/internal/gpu:gpu_chunk_cache_test --test_output=all
+        run: bazel test //tensorstore/internal/cache:gpu_chunk_cache_test --test_output=all
