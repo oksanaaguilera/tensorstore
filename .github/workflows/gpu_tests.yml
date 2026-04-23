@@ -1,0 +1,45 @@
+name: GPU P2P Tests
+
+on:
+  push:
+    branches: ["feature/gpu-p2p-sharing", "main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Mount bazel cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/bazel
+          key: bazel-${{ runner.os }}-${{ hashFiles('WORKSPACE', 'external.bzl') }}
+          restore-keys: bazel-${{ runner.os }}-
+
+      - name: Install Bazelisk
+        run: |
+          curl -Lo /usr/local/bin/bazel \
+            https://github.com/bazelbuild/bazelisk/releases/latest/download/bazelisk-linux-amd64
+          chmod +x /usr/local/bin/bazel
+          bazel --version
+
+      - name: Build GPU libraries
+        run: |
+          cd ${{ github.workspace }}
+          bazel build \
+            //tensorstore/internal/gpu:gpu_memory \
+            //tensorstore/internal/gpu:p2p_manager \
+            //tensorstore/internal/gpu:gpu_resource \
+            //tensorstore/internal/gpu:gpu_chunk_cache
+
+      - name: Run gpu_memory tests
+        run: bazel test //tensorstore/internal/gpu:gpu_memory_test --test_output=all
+
+      - name: Run p2p_manager tests
+        run: bazel test //tensorstore/internal/gpu:p2p_manager_test --test_output=all
+
+      - name: Run gpu_chunk_cache tests
+        run: bazel test //tensorstore/internal/gpu:gpu_chunk_cache_test --test_output=all
